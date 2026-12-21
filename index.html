@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My-Icons</title>
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --surface: #141416;
+      --border: #26262a;
+      --text: #f2f2f3;
+      --muted: #8e8e96;
+      --accent: #22c55e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    header {
+      max-width: 960px;
+      margin: 0 auto 1.75rem;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.35rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .tabs {
+      max-width: 960px;
+      margin: 0 auto 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.15s ease;
+    }
+
+    .tab:hover { color: var(--text); border-color: #3f3f46; }
+    .tab.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 600;
+    }
+
+    .grid {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      transition: border-color 0.15s ease;
+    }
+
+    .card:hover { border-color: #3f3f46; }
+
+    .preview {
+      width: 96px;
+      height: 96px;
+      display: grid;
+      place-items: center;
+      background: #000;
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .preview img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .name {
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .actions {
+      width: 100%;
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.45rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: #1c1c1f;
+      transition: 0.15s ease;
+    }
+
+    .btn:hover { background: #27272c; }
+    .btn.primary {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+    }
+    .btn.primary:hover { filter: brightness(1.08); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>My-Icons</h1>
+    <p>Custom desktop icons (.ico & .png) — pick an app, grab a variant.</p>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+  <main class="grid" id="grid"></main>
+
+  <script>
+    // Add new apps or icon variants here.
+    // Paths match: icons/<app>/png/<file>.png and icons/<app>/ico/<file>.ico
+    const ICON_DATA = {
+      Steam: [
+        { name: "Green Steam", file: "green-steam" }
+        // Add more Steam icons like:
+        // { name: "Matte Black", file: "matte-black" },
+      ],
+      Vivaldi: [
+        // { name: "Dark Vivaldi", file: "dark-vivaldi" }
+      ]
+    };
+
+    const tabsEl = document.getElementById("tabs");
+    const gridEl = document.getElementById("grid");
+    const apps = Object.keys(ICON_DATA);
+
+    function renderGrid(app) {
+      const folder = app.toLowerCase();
+      const items = ICON_DATA[app];
+      gridEl.innerHTML = "";
+
+      if (!items.length) {
+        gridEl.innerHTML = `<p style="color:var(--muted);grid-column:1/-1;">No ${app} icons uploaded yet.</p>`;
+        return;
+      }
+
+      for (const item of items) {
+        const pngPath = `icons/${folder}/png/${item.file}.png`;
+        const icoPath = `icons/${folder}/ico/${item.file}.ico`;
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="preview">
+            <img src="${pngPath}" alt="${item.name}" loading="lazy" />
+          </div>
+          <div class="name">${item.name}</div>
+          <div class="actions">
+            <a class="btn primary" href="${icoPath}" download>ICO</a>
+            <a class="btn" href="${pngPath}" download>PNG</a>
+          </div>
+        `;
+        gridEl.appendChild(card);
+      }
+    }
+
+    apps.forEach((app, i) => {
+      const btn = document.createElement("button");
+      btn.className = `tab ${i === 0 ? "active" : ""}`;
+      btn.textContent = app;
+      btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        btn.classList.add("active");
+        renderGrid(app);
+      };
+      tabsEl.appendChild(btn);
+    });
+
+    if (apps.length) renderGrid(apps[0]);
+  </script>
+</body>
+</html>
